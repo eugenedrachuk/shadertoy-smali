@@ -40,7 +40,7 @@ public class Assemble {
             log("Assembling '" + OUTPUT_DEX + "'... ");
             var options = new SmaliOptions();
             options.outputDexFile = OUTPUT_DEX;
-            if (!Smali.assemble(options, SRC_DIR)) {
+            if (!Smali.assemble(options, SRC_DIR + "smali/")) {
                 return false;
             }
             log("Done\n");
