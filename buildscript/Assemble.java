@@ -100,7 +100,7 @@ public class Assemble {
     private static String BUILD_DIR = ".build/";
     private static String SRC_DIR = "src/";
     private static String MANIFEST_FILE = SRC_DIR + "AndroidManifest.xml";
-    private static String OUTPUT_APK = BUILD_DIR + "smalec.apk";
+    private static String OUTPUT_APK = BUILD_DIR + "ShaderToy.apk";
     private static String CLASSES_DEX = "classes.dex";
     private static String OUTPUT_DEX = BUILD_DIR + CLASSES_DEX;
     private static String KEYSTORE_FILE = BUILD_DIR + "keystore.jks";

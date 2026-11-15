@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="smalec.app">
+    package="shadertoy.app">
 
     <uses-sdk android:targetSdkVersion="29" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
-    <application android:label="Smalec">
-        <activity android:name=".MainActivity">
+    <application android:label="ShaderToy">
+        <activity
+            android:name=".MainActivity"
+            android:orientation="portrait">
             <intent-filter>
                 <category android:name="android.intent.category.LAUNCHER"/>
                 <action android:name="android.intent.action.MAIN"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ShaderActivity"
+            android:exported="false"
+            android:orientation="portrait" />
     </application>
 
 </manifest>
