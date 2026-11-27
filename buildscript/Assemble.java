@@ -48,8 +48,15 @@ public class Assemble {
         {
             log("Copying '" + OUTPUT_DEX + "' to '" + OUTPUT_APK + "'... ");
             try (FileSystem fs = FileSystems.newFileSystem(Paths.get(OUTPUT_APK), (ClassLoader)null)) {
+                // copy classes.dex
                 Path fileToAdd    = Paths.get(OUTPUT_DEX);
                 Path internalPath = fs.getPath("/" + CLASSES_DEX);
+                Files.copy(fileToAdd, internalPath, StandardCopyOption.REPLACE_EXISTING);
+
+                // copy libshadertoy.so
+                Files.createDirectories(fs.getPath(NATIVE_ARM64_PATH));
+                fileToAdd    = Paths.get(EXTERNAL_DIR + LIBSHADERTOY);
+                internalPath = fs.getPath(NATIVE_ARM64_PATH + LIBSHADERTOY);
                 Files.copy(fileToAdd, internalPath, StandardCopyOption.REPLACE_EXISTING);
             }
             log("Done\n");
@@ -98,12 +105,20 @@ public class Assemble {
     }
 
     private static String BUILD_DIR = ".build/";
+    private static String EXTERNAL_DIR = "external/";
     private static String SRC_DIR = "src/";
+
+    private static String NATIVE_ARM64_PATH = "/lib/arm64-v8a/";
+
     private static String MANIFEST_FILE = SRC_DIR + "AndroidManifest.xml";
-    private static String OUTPUT_APK = BUILD_DIR + "ShaderToy.apk";
-    private static String CLASSES_DEX = "classes.dex";
-    private static String OUTPUT_DEX = BUILD_DIR + CLASSES_DEX;
+
+    private static String CLASSES_DEX  = "classes.dex";
+    private static String LIBSHADERTOY = "libshadertoy.so";
+
+    private static String OUTPUT_APK =    BUILD_DIR + "ShaderToy.apk";
+    private static String OUTPUT_DEX =    BUILD_DIR + CLASSES_DEX;
     private static String KEYSTORE_FILE = BUILD_DIR + "keystore.jks";
+
     private static String KEY_ALIAS = "debug";
     private static String PASSWORD = "111111";
 }
