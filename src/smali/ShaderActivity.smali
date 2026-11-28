@@ -34,10 +34,10 @@
     iget-object v1, v0, Lshadertoy/app/Shader; -> code: Ljava/lang/String;
     invoke-static {v1}, Lshadertoy/app/ShaderToyLib; -> setShaderCode(Ljava/lang/String;) V
 
-    # reset time used in shaders
-    if-nez p1, :skip_reset_time
-    invoke-static {}, Lshadertoy/app/ShaderToyLib; -> resetTime() V
-    :skip_reset_time
+    # reset simulation used in shaders
+    if-nez p1, :skip_reset_simulation
+    invoke-static {}, Lshadertoy/app/ShaderToyLib; -> resetSimulation() V
+    :skip_reset_simulation
 
     # create SurfaceView and set it as content view
     new-instance v0, Landroid/view/SurfaceView;

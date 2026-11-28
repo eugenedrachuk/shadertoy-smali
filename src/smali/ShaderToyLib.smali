@@ -14,5 +14,5 @@
 .method public static native setSurface(Landroid/view/Surface;) V
 .end method
 
-.method public static native resetTime() V
+.method public static native resetSimulation() V
 .end method
