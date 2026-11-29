@@ -3,16 +3,24 @@
 .implements Landroid/webkit/WebView$FindListener;
 
 .field public final webView: Landroid/webkit/WebView;
+.field public final isRecreated: Z
 
-.method public constructor <init>(Landroid/webkit/WebView;) V
+.method public constructor <init>(
+    Landroid/webkit/WebView;
+    Z # isRecreated
+) V
     .locals 0
     invoke-direct {p0}, Landroid/webkit/WebViewClient; -> <init>()V
-    iput-object p1, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
+    iput-object  p1, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
+    iput-boolean p2, p0, Lshadertoy/app/ShaderToyWebViewClient; -> isRecreated: Z
     return-void
 .end method
 
-.method public static initialize(Landroid/webkit/WebView;)V
-    .locals 2
+.method public static initialize(
+    Landroid/webkit/WebView;
+    Z # isRecreated
+)V
+    .locals 3
 
     # hide WebView
     const/4 v0, 4 # 0 - VISIBLE 4 - INVISIBLE, 8 - GONE
@@ -26,20 +34,29 @@
 
     # set ourselves to the WebView
     new-instance v0, Lshadertoy/app/ShaderToyWebViewClient;
-    invoke-direct {v0, p0}, Lshadertoy/app/ShaderToyWebViewClient; -> <init>(Landroid/webkit/WebView;)V
+    invoke-direct {v0, p0, p1}, Lshadertoy/app/ShaderToyWebViewClient; -> <init>(Landroid/webkit/WebView; Z)V
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setWebViewClient(Landroid/webkit/WebViewClient;)V
 
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setFindListener(Landroid/webkit/WebView$FindListener;)V
 
     # inject AndroidBridge
-    new-instance v0, Lshadertoy/app/AndroidJsBridge;
-    invoke-direct {v0}, Lshadertoy/app/AndroidJsBridge; -> <init>()V
-    const-string v1, "AndroidBridge"
-    invoke-virtual {p0, v0, v1}, Landroid/webkit/WebView; -> addJavascriptInterface(Ljava/lang/Object; Ljava/lang/String;)V
+    new-instance v1, Lshadertoy/app/AndroidJsBridge;
+    invoke-direct {v1, v0}, Lshadertoy/app/AndroidJsBridge; -> <init>(Lshadertoy/app/ShaderToyWebViewClient;) V
+    const-string v2, "AndroidBridge"
+    invoke-virtual {p0, v1, v2}, Landroid/webkit/WebView; -> addJavascriptInterface(Ljava/lang/Object; Ljava/lang/String;)V
 
-    # load arbitrary lightweight page
-    const-string v0, "https://www.shadertoy.com/about"
-    invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> loadUrl(Ljava/lang/String;)V
+    invoke-virtual {v0}, Lshadertoy/app/ShaderToyWebViewClient; -> loadPage() V
+
+    return-void
+.end method
+
+# load arbitrary lightweight page
+.method public loadPage() V
+    .locals 2
+
+    iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
+    const-string v1, "https://www.shadertoy.com/about"
+    invoke-virtual {v0, v1}, Landroid/webkit/WebView; -> loadUrl(Ljava/lang/String;)V
 
     return-void
 .end method
@@ -68,14 +85,19 @@
     .locals 2
     if-eqz p3, :exit
 
-    if-gtz p2, :load_first_page
+    if-gtz p2, :cloudflare_passed
     # show WebView
     iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
     const/4 v1, 0 # 0 - VISIBLE 4 - INVISIBLE, 8 - GONE
     invoke-virtual {v0, v1}, Landroid/view/View; -> setVisibility(I)V
-    return-void
+    goto :exit
 
-    :load_first_page
+    :cloudflare_passed
+
+    # don't load initial page if activity was recreated
+    iget-boolean v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> isRecreated: Z
+    if-nez v0, :exit
+
     iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
     const/4 v1, 0
     invoke-static {v0, v1}, Lshadertoy/app/ShaderToyWebViewClient; -> loadFrom(Landroid/webkit/WebView; I)V

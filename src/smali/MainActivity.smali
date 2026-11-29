@@ -44,7 +44,15 @@
     invoke-direct {v4, v3}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;) V
     sput-object v4, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
 
-    invoke-static {v2}, Lshadertoy/app/ShaderToyWebViewClient; -> initialize(Landroid/webkit/WebView;)V
+    if-nez p1, :isRecreated
+    const/4 v4, 0
+    goto :initialize_client
+
+    :isRecreated
+    const/4 v4, 1
+
+    :initialize_client
+    invoke-static {v2, v4}, Lshadertoy/app/ShaderToyWebViewClient; -> initialize(Landroid/webkit/WebView; Z)V
 
     return-void
 .end method

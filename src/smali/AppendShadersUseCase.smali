@@ -15,18 +15,18 @@
 .end method
 
 # html: String
-.method public static execute(Ljava/lang/String;)V
+.method public static execute(Ljava/lang/String;) Z
     .locals 4
 
     const-class v3, Lshadertoy/app/AppendShadersUseCase;
     monitor-enter v3
     :synchronized_begin
 
-    # if null or empty return
-    if-eqz p0, :exit
+    # if null or empty return false
+    if-eqz p0, :return_false
     invoke-virtual {p0}, Ljava/lang/String; -> isEmpty()Z
     move-result v0
-    if-nez v0, :exit
+    if-nez v0, :return_false
 
     # create Matcher
     sget-object v0, Lshadertoy/app/AppendShadersUseCase; -> GSHADERS_PATTERN: Ljava/util/regex/Pattern;
@@ -36,7 +36,7 @@
     # check if has gShaders
     invoke-virtual {v0}, Ljava/util/regex/Matcher; -> find()Z
     move-result v1
-    if-eqz v1, :exit
+    if-eqz v1, :return_false
 
     # get index of '['
     invoke-virtual {v0}, Ljava/util/regex/Matcher; -> end()I
@@ -47,7 +47,7 @@
     invoke-virtual {p0, v0}, Ljava/lang/String; -> substring(I) Ljava/lang/String;
     move-result-object v1
 
-    :tokenizer_try_begin
+    :parsing_try_begin
 
         # create JSONArray with the string starting with '[' (start of the gShaders array)
         new-instance v0, Lorg/json/JSONArray;
@@ -63,19 +63,26 @@
         move-result-object v1
         const-string v0, "APPEND_SHADERS"
         invoke-static {v0, v1}, Landroid/util/Log; -> d(Ljava/lang/String; Ljava/lang/String;)I
-    :tokenizer_try_end
-    .catch Ljava/lang/Exception; { :tokenizer_try_begin .. :tokenizer_try_end } :tokenizer_catch
+    :parsing_try_end
+    .catch Ljava/lang/Exception; { :parsing_try_begin .. :parsing_try_end } :parsing_catch
+
+    # return true
+    const/4 v0, 1
 
     :exit
     monitor-exit v3
-    return-void
+    return v0
 
-    :tokenizer_catch
+    :return_false
+    const/4 v0, 0
+    goto :exit
+
+    :parsing_catch
     move-exception v2
     const-string v0, "APPEND_SHADERS"
     const-string v1, "Failed to parse gShaders"
     invoke-static {v0, v1, v2}, Landroid/util/Log; -> e(Ljava/lang/String; Ljava/lang/String; Ljava/lang/Throwable;)I
-    goto :exit
+    goto :return_false
 
     :synchronized_handler
     move-exception v0
