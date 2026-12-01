@@ -3,23 +3,16 @@
 .implements Landroid/webkit/WebView$FindListener;
 
 .field public final webView: Landroid/webkit/WebView;
-.field public final isRecreated: Z
+.field public static loadOffset: I
 
-.method public constructor <init>(
-    Landroid/webkit/WebView;
-    Z # isRecreated
-) V
+.method public constructor <init>(Landroid/webkit/WebView;) V
     .locals 0
     invoke-direct {p0}, Landroid/webkit/WebViewClient; -> <init>()V
     iput-object  p1, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
-    iput-boolean p2, p0, Lshadertoy/app/ShaderToyWebViewClient; -> isRecreated: Z
     return-void
 .end method
 
-.method public static initialize(
-    Landroid/webkit/WebView;
-    Z # isRecreated
-)V
+.method public static initialize(Landroid/webkit/WebView;) Lshadertoy/app/ShaderToyWebViewClient;
     .locals 3
 
     # hide WebView
@@ -34,7 +27,7 @@
 
     # set ourselves to the WebView
     new-instance v0, Lshadertoy/app/ShaderToyWebViewClient;
-    invoke-direct {v0, p0, p1}, Lshadertoy/app/ShaderToyWebViewClient; -> <init>(Landroid/webkit/WebView; Z)V
+    invoke-direct {v0, p0}, Lshadertoy/app/ShaderToyWebViewClient; -> <init>(Landroid/webkit/WebView;)V
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setWebViewClient(Landroid/webkit/WebViewClient;)V
 
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setFindListener(Landroid/webkit/WebView$FindListener;)V
@@ -47,7 +40,7 @@
 
     invoke-virtual {v0}, Lshadertoy/app/ShaderToyWebViewClient; -> loadPage() V
 
-    return-void
+    return-object v0
 .end method
 
 # load arbitrary lightweight page
@@ -94,31 +87,43 @@
 
     :cloudflare_passed
 
-    # don't load initial page if activity was recreated
-    iget-boolean v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> isRecreated: Z
-    if-nez v0, :exit
+    # load initial page once
+    sget v1, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
+    if-nez v1, :exit
 
     iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
-    const/4 v1, 0
-    invoke-static {v0, v1}, Lshadertoy/app/ShaderToyWebViewClient; -> loadFrom(Landroid/webkit/WebView; I)V
+    invoke-static {v0, v1}, Lshadertoy/app/ShaderToyWebViewClient; -> loadShadersFrom(Landroid/webkit/WebView; I)V
 
     :exit
     return-void
 .end method
 
-.method public static loadFrom(Landroid/webkit/WebView; I)V
+.method public loadShadersFromOffset() V
+    .locals 2
+    iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
+    sget v1, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
+    invoke-static {v0, v1}, Lshadertoy/app/ShaderToyWebViewClient; -> loadShadersFrom(Landroid/webkit/WebView; I)V
+    return-void
+.end method
+
+.method private static loadShadersFrom(Landroid/webkit/WebView; I)V
     .locals 2
 
     # build url
     new-instance v0, Ljava/lang/StringBuilder;
     invoke-direct {v0}, Ljava/lang/StringBuilder; -> <init>()V
-    const-string v1, "https://www.shadertoy.com/results?query=&sort=hot&num=12&from="
+    const-string v1, "https://www.shadertoy.com/results?query=&sort=love&num=12&from="
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder; -> append(Ljava/lang/String;) Ljava/lang/StringBuilder;
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder; -> append(I) Ljava/lang/StringBuilder;
     invoke-virtual {v0}, Ljava/lang/StringBuilder; -> toString() Ljava/lang/String;
     move-result-object v0
 
     invoke-static {p0, v0}, Lshadertoy/app/ShaderToyWebViewClient; -> fetch(Landroid/webkit/WebView; Ljava/lang/String;)V
+
+    # increase loadOffset by 12
+    sget v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
+    add-int/lit8 v0, v0, 12
+    sput v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
 
     return-void
 .end method

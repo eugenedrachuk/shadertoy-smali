@@ -1,6 +1,9 @@
 .class public Lshadertoy/app/MainActivity;
 .super Landroid/app/Activity;
 .implements Landroid/widget/AdapterView$OnItemClickListener;
+.implements Landroid/view/View$OnClickListener;
+
+.field public webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
 
 .method public constructor <init>()V
     .locals 0
@@ -10,7 +13,7 @@
 
 # overrides
 .method protected onCreate(Landroid/os/Bundle;)V
-    .locals 5
+    .locals 2
 
     invoke-super {p0, p1}, Landroid/app/Activity; -> onCreate(Landroid/os/Bundle;)V
 
@@ -23,36 +26,17 @@
     invoke-direct {v0, p0}, Landroid/widget/FrameLayout; -> <init>(Landroid/content/Context;)V
     invoke-virtual {p0, v0}, Landroid/app/Activity; -> setContentView(Landroid/view/View;)V
 
-    # create ListView and set it as FrameLayout child; set item click listener
+    # create ListView, init it and set as FrameLayout child
     new-instance v1, Landroid/widget/ListView;
     invoke-direct {v1, p0}, Landroid/widget/ListView; -> <init>(Landroid/content/Context;)V
     invoke-virtual {v0, v1}, Landroid/widget/FrameLayout; -> addView(Landroid/view/View;)V
-    invoke-virtual {v1, p0}, Landroid/widget/ListView; -> setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;) V
+    invoke-direct {p0, v1}, Lshadertoy/app/MainActivity; -> initListView(Landroid/widget/ListView;) V
 
-    # create WebView and set it as FrameLayout child
-    new-instance v2, Landroid/webkit/WebView;
-    invoke-direct {v2, p0}, Landroid/webkit/WebView; -> <init>(Landroid/content/Context;)V
-    invoke-virtual {v0, v2}, Landroid/widget/FrameLayout; -> addView(Landroid/view/View;)V
-
-    # create ListView adapter and set it to the ListView
-    new-instance v3, Lshadertoy/app/ShadersAdapter;
-    invoke-direct {v3}, Lshadertoy/app/ShadersAdapter; -> <init>()V
-    invoke-virtual {v1, v3}, Landroid/widget/ListView; -> setAdapter(Landroid/widget/ListAdapter;) V
-
-    # create shaders listener and set it to the repo
-    new-instance v4, Lshadertoy/app/ShadersListener;
-    invoke-direct {v4, v3}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;) V
-    sput-object v4, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
-
-    if-nez p1, :isRecreated
-    const/4 v4, 0
-    goto :initialize_client
-
-    :isRecreated
-    const/4 v4, 1
-
-    :initialize_client
-    invoke-static {v2, v4}, Lshadertoy/app/ShaderToyWebViewClient; -> initialize(Landroid/webkit/WebView; Z)V
+    # create WebView, init it and set as FrameLayout child
+    new-instance v1, Landroid/webkit/WebView;
+    invoke-direct {v1, p0}, Landroid/webkit/WebView; -> <init>(Landroid/content/Context;)V
+    invoke-virtual {v0, v1}, Landroid/widget/FrameLayout; -> addView(Landroid/view/View;)V
+    invoke-direct {p0, v1}, Lshadertoy/app/MainActivity; -> initWebView(Landroid/webkit/WebView;) V
 
     return-void
 .end method
@@ -74,6 +58,54 @@
 .method public onItemClick(Landroid/widget/AdapterView; Landroid/view/View; I J) V
     .locals 0
     invoke-static {p0, p4, p5}, Lshadertoy/app/MainActivity; -> startShaderActivity(Landroid/content/Context; J) V
+    return-void
+.end method
+
+# overrides
+.method public onClick(Landroid/view/View;) V
+    .locals 1
+    iget-object v0, p0, Lshadertoy/app/MainActivity; -> webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
+    invoke-virtual {v0}, Lshadertoy/app/ShaderToyWebViewClient; -> loadShadersFromOffset() V
+    return-void
+.end method
+
+.method private initListView(Landroid/widget/ListView;) V
+    .locals 2
+
+    invoke-virtual {p1, p0}, Landroid/widget/ListView; -> setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;) V
+
+    # create ListView adapter and set it to the ListView
+    new-instance v0, Lshadertoy/app/ShadersAdapter;
+    invoke-direct {v0}, Lshadertoy/app/ShadersAdapter; -> <init>() V
+    invoke-virtual {p1, v0}, Landroid/widget/ListView; -> setAdapter(Landroid/widget/ListAdapter;) V
+
+    # create shaders listener and set it to the repo
+    new-instance v1, Lshadertoy/app/ShadersListener;
+    invoke-direct {v1, v0}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;) V
+    sput-object v1, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
+
+    # create "load more" button and init it #
+    new-instance v0, Landroid/widget/Button;
+    invoke-direct {v0, p0}, Landroid/widget/Button; -> <init>(Landroid/content/Context;) V
+
+    const-string v1, "Load more"
+    invoke-virtual {v0, v1}, Landroid/widget/Button; -> setText(Ljava/lang/CharSequence;) V
+
+    invoke-virtual {p1, v0}, Landroid/widget/ListView; -> addFooterView(Landroid/view/View;) V
+    invoke-virtual {v0, p0}, Landroid/widget/Button; -> setOnClickListener(Landroid/view/View$OnClickListener;) V
+    #########################################
+
+    return-void
+.end method
+
+.method private initWebView(Landroid/webkit/WebView;) V
+    .locals 1
+
+    invoke-static {p1}, Lshadertoy/app/ShaderToyWebViewClient;
+    -> initialize(Landroid/webkit/WebView;) Lshadertoy/app/ShaderToyWebViewClient;
+    move-result-object v0
+    iput-object v0, p0, Lshadertoy/app/MainActivity; -> webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
+
     return-void
 .end method
 

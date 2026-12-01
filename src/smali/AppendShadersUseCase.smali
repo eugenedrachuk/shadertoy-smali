@@ -229,6 +229,17 @@
     move-result v0
     if-eqz v0, :return_null
 
+    # verify it has no input #
+    const-string v0, "inputs"
+    invoke-virtual {v1, v0}, Lorg/json/JSONObject; -> get(Ljava/lang/String;) Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lorg/json/JSONArray;
+
+    invoke-virtual {v0}, Lorg/json/JSONArray; -> length()I
+    move-result v0
+    if-nez v0, :return_null
+    ##########################
+
     # get code
     const-string v0, "code"
     invoke-virtual {v1, v0}, Lorg/json/JSONObject; -> get(Ljava/lang/String;) Ljava/lang/Object;
