@@ -4,6 +4,7 @@
 .implements Landroid/view/View$OnClickListener;
 
 .field public webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
+.field public loadMoreView: Lshadertoy/app/LoadMoreView;
 
 .method public constructor <init>()V
     .locals 0
@@ -38,6 +39,13 @@
     invoke-virtual {v0, v1}, Landroid/widget/FrameLayout; -> addView(Landroid/view/View;)V
     invoke-direct {p0, v1}, Lshadertoy/app/MainActivity; -> initWebView(Landroid/webkit/WebView;) V
 
+    if-nez p1, :recreated
+        # show initial progress
+        iget-object v0, p0, Lshadertoy/app/MainActivity; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+        const/4 v1, 1
+        invoke-virtual {v0, v1}, Lshadertoy/app/LoadMoreView; -> setIsInProgress(Z) V
+    :recreated
+
     return-void
 .end method
 
@@ -64,13 +72,16 @@
 # overrides
 .method public onClick(Landroid/view/View;) V
     .locals 1
+
+    # start loading
     iget-object v0, p0, Lshadertoy/app/MainActivity; -> webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
     invoke-virtual {v0}, Lshadertoy/app/ShaderToyWebViewClient; -> loadShadersFromOffset() V
+
     return-void
 .end method
 
 .method private initListView(Landroid/widget/ListView;) V
-    .locals 2
+    .locals 3
 
     invoke-virtual {p1, p0}, Landroid/widget/ListView; -> setOnItemClickListener(Landroid/widget/AdapterView$OnItemClickListener;) V
 
@@ -79,21 +90,19 @@
     invoke-direct {v0}, Lshadertoy/app/ShadersAdapter; -> <init>() V
     invoke-virtual {p1, v0}, Landroid/widget/ListView; -> setAdapter(Landroid/widget/ListAdapter;) V
 
+    # create "load more" button and init it #
+    new-instance v2, Lshadertoy/app/LoadMoreView;
+    invoke-direct {v2, p0}, Lshadertoy/app/LoadMoreView; -> <init>(Landroid/content/Context;) V
+
+    invoke-virtual {p1, v2}, Landroid/widget/ListView; -> addFooterView(Landroid/view/View;) V
+    invoke-virtual {v2, p0}, Lshadertoy/app/LoadMoreView; -> setOnClickListener(Landroid/view/View$OnClickListener;) V
+    iput-object v2, p0, Lshadertoy/app/MainActivity; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+    #########################################
+
     # create shaders listener and set it to the repo
     new-instance v1, Lshadertoy/app/ShadersListener;
-    invoke-direct {v1, v0}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;) V
+    invoke-direct {v1, v0, v2}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;Lshadertoy/app/LoadMoreView;) V
     sput-object v1, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
-
-    # create "load more" button and init it #
-    new-instance v0, Landroid/widget/Button;
-    invoke-direct {v0, p0}, Landroid/widget/Button; -> <init>(Landroid/content/Context;) V
-
-    const-string v1, "Load more"
-    invoke-virtual {v0, v1}, Landroid/widget/Button; -> setText(Ljava/lang/CharSequence;) V
-
-    invoke-virtual {p1, v0}, Landroid/widget/ListView; -> addFooterView(Landroid/view/View;) V
-    invoke-virtual {v0, p0}, Landroid/widget/Button; -> setOnClickListener(Landroid/view/View$OnClickListener;) V
-    #########################################
 
     return-void
 .end method
@@ -101,8 +110,9 @@
 .method private initWebView(Landroid/webkit/WebView;) V
     .locals 1
 
-    invoke-static {p1}, Lshadertoy/app/ShaderToyWebViewClient;
-    -> initialize(Landroid/webkit/WebView;) Lshadertoy/app/ShaderToyWebViewClient;
+    iget-object v0, p0, Lshadertoy/app/MainActivity; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+    invoke-static {p1, v0}, Lshadertoy/app/ShaderToyWebViewClient;
+    -> initialize(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView;) Lshadertoy/app/ShaderToyWebViewClient;
     move-result-object v0
     iput-object v0, p0, Lshadertoy/app/MainActivity; -> webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
 

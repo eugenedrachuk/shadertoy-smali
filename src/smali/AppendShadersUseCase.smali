@@ -1,20 +1,7 @@
 .class public Lshadertoy/app/AppendShadersUseCase;
 .super Ljava/lang/Object;
 
-.field private static final GSHADERS_PATTERN: Ljava/util/regex/Pattern;
-
-.method static constructor <clinit>()V
-    .locals 1
-
-    const-string v0, "\\bgShaders\\s*=\\s*\\[" # /\bgShaders\s*=\s*\[/
-    invoke-static {v0}, Ljava/util/regex/Pattern; -> compile(Ljava/lang/String;) Ljava/util/regex/Pattern;
-    move-result-object v0
-    sput-object v0, Lshadertoy/app/AppendShadersUseCase; -> GSHADERS_PATTERN: Ljava/util/regex/Pattern;
-
-    return-void
-.end method
-
-# html: String
+# shadersJson: String
 .method public static execute(Ljava/lang/String;) Z
     .locals 4
 
@@ -28,30 +15,11 @@
     move-result v0
     if-nez v0, :return_false
 
-    # create Matcher
-    sget-object v0, Lshadertoy/app/AppendShadersUseCase; -> GSHADERS_PATTERN: Ljava/util/regex/Pattern;
-    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern; -> matcher(Ljava/lang/CharSequence;) Ljava/util/regex/Matcher;
-    move-result-object v0
-
-    # check if has gShaders
-    invoke-virtual {v0}, Ljava/util/regex/Matcher; -> find()Z
-    move-result v1
-    if-eqz v1, :return_false
-
-    # get index of '['
-    invoke-virtual {v0}, Ljava/util/regex/Matcher; -> end()I
-    move-result v0
-    add-int/lit8 v0, v0, -1
-
-    # string starts with '['
-    invoke-virtual {p0, v0}, Ljava/lang/String; -> substring(I) Ljava/lang/String;
-    move-result-object v1
-
     :parsing_try_begin
 
-        # create JSONArray with the string starting with '[' (start of the gShaders array)
+        # create JSONArray
         new-instance v0, Lorg/json/JSONArray;
-        invoke-direct {v0, v1}, Lorg/json/JSONArray; -> <init>(Ljava/lang/String;)V
+        invoke-direct {v0, p0}, Lorg/json/JSONArray; -> <init>(Ljava/lang/String;)V
 
         # parse the JSONArray and add Shaders to the ShadersRepository
         invoke-static {v0}, Lshadertoy/app/AppendShadersUseCase; -> parseShaders(Lorg/json/JSONArray;) Ljava/util/List;
@@ -74,6 +42,11 @@
     return v0
 
     :return_false
+
+    const-string v0, "APPEND_SHADERS"
+    const-string v1, "Something went wrong"
+    invoke-static {v0, v1}, Landroid/util/Log; -> e(Ljava/lang/String; Ljava/lang/String;)I
+
     const/4 v0, 0
     goto :exit
 
@@ -93,7 +66,7 @@
 .end method
 
 .method private static parseShaders(Lorg/json/JSONArray;) Ljava/util/List;
-    .locals 4
+    .locals 6
 
     invoke-virtual {p0}, Lorg/json/JSONArray; -> length()I
     move-result v0
@@ -117,12 +90,19 @@
         invoke-virtual {v2, v3}, Ljava/util/ArrayList; -> add(Ljava/lang/Object;)Z
 
         :cycle_try_end
-        .catch Ljava/lang/Exception; { :cycle_try_begin .. :cycle_try_end } :cycle_try_end
+        .catch Ljava/lang/Exception; { :cycle_try_begin .. :cycle_try_end } :cycle_try_handler
 
     add-int/lit8 v1, v1, 1
     if-lt v1, v0, :cycle_begin
 
     return-object v2
+
+    :cycle_try_handler
+    move-exception v3
+    const-string v4, "APPEND_SHADERS"
+    const-string v5, "Failed to parse single shader"
+    invoke-static {v4, v5, v3}, Landroid/util/Log; -> e(Ljava/lang/String; Ljava/lang/String; Ljava/lang/Throwable;)I
+    goto :cycle_try_end
 .end method
 
 .method private static parseSingleShader(Lorg/json/JSONObject;) Lshadertoy/app/Shader;

@@ -10,11 +10,31 @@
     return-void
 .end method
 
-.method public onFetchResult(Ljava/lang/String;)V
+.method public onLoadShadersFromResult(Ljava/lang/String;)V
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
     .locals 1
 
+    # execute ParseGShadersUseCase
+    iget-object v0, p0, Lshadertoy/app/AndroidJsBridge; -> client: Lshadertoy/app/ShaderToyWebViewClient;
+    invoke-static {p1, v0}, Lshadertoy/app/ParseGShadersUseCase;
+    -> execute(Ljava/lang/String; Lshadertoy/app/ShaderToyWebViewClient;) Z
+    move-result v0
+
+    if-nez v0, :skip_reload
+
+    iget-object v0, p0, Lshadertoy/app/AndroidJsBridge; -> client: Lshadertoy/app/ShaderToyWebViewClient;
+    invoke-virtual {v0}, Lshadertoy/app/ShaderToyWebViewClient; -> loadPage() V
+
+    :skip_reload
+
+    return-void
+.end method
+
+.method public onLoadShadersByIdsResult(Ljava/lang/String;)V
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    .locals 1
 
     invoke-static {p1}, Lshadertoy/app/AppendShadersUseCase; -> execute(Ljava/lang/String;) Z
     move-result v0
