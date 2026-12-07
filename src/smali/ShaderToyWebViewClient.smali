@@ -56,12 +56,11 @@
     return-object v0
 .end method
 
-# load arbitrary lightweight page
 .method public loadPage() V
     .locals 2
 
     iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
-    const-string v1, "https://www.shadertoy.com/about"
+    const-string v1, "https://www.shadertoy.com/results?query=&sort=hot&num=12&from=0"
     invoke-virtual {v0, v1}, Landroid/webkit/WebView; -> loadUrl(Ljava/lang/String;)V
 
     return-void
@@ -79,8 +78,8 @@
     move-result-object v0
     invoke-virtual {v0}, Landroid/webkit/CookieManager; -> flush()V
 
-    # if "About Shadertoy" is present we have passed Cloudflare
-    const-string v0, "About Shadertoy"
+    # if "Shaders" is present we have passed Cloudflare
+    const-string v0, "Shaders"
     invoke-virtual {p1, v0}, Landroid/webkit/WebView; -> findAllAsync(Ljava/lang/String;)V
 
     return-void
