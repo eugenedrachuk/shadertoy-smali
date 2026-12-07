@@ -2,19 +2,26 @@
 .super Landroid/webkit/WebViewClient;
 .implements Landroid/webkit/WebView$FindListener;
 
-.field public final webView: Landroid/webkit/WebView;
-.field public final loadMoreView: Lshadertoy/app/LoadMoreView;
-.field public static loadOffset: I
+.field private static loadOffset: I
 
-.method public constructor <init>(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView;) V
+.field private final webView: Landroid/webkit/WebView;
+.field private final loadMoreView: Lshadertoy/app/LoadMoreView;
+.field private final adapter: Landroid/widget/BaseAdapter;
+
+.method public constructor <init>(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView; Landroid/widget/BaseAdapter;) V
     .locals 0
     invoke-direct {p0}, Landroid/webkit/WebViewClient; -> <init>()V
     iput-object p1, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
     iput-object p2, p0, Lshadertoy/app/ShaderToyWebViewClient; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+    iput-object p3, p0, Lshadertoy/app/ShaderToyWebViewClient; -> adapter: Landroid/widget/BaseAdapter;
     return-void
 .end method
 
-.method public static initialize(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView;) Lshadertoy/app/ShaderToyWebViewClient;
+.method public static initialize(
+    Landroid/webkit/WebView;
+    Lshadertoy/app/LoadMoreView;
+    Landroid/widget/BaseAdapter;
+) Lshadertoy/app/ShaderToyWebViewClient;
     .locals 3
 
     # hide WebView
@@ -29,8 +36,11 @@
 
     # set ourselves to the WebView
     new-instance v0, Lshadertoy/app/ShaderToyWebViewClient;
-    invoke-direct {v0, p0, p1}, Lshadertoy/app/ShaderToyWebViewClient;
-    -> <init>(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView;)V
+    invoke-direct {v0, p0, p1, p2}, Lshadertoy/app/ShaderToyWebViewClient; -> <init>(
+        Landroid/webkit/WebView;
+        Lshadertoy/app/LoadMoreView;
+        Landroid/widget/BaseAdapter;
+    )V
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setWebViewClient(Landroid/webkit/WebViewClient;)V
 
     invoke-virtual {p0, v0}, Landroid/webkit/WebView; -> setFindListener(Landroid/webkit/WebView$FindListener;)V
@@ -161,6 +171,54 @@
     return-void
 .end method
 
+.method public onSuccess() V
+    .locals 2
+
+    # notify adapter
+    iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> adapter: Landroid/widget/BaseAdapter;
+    invoke-virtual {v0}, Landroid/widget/BaseAdapter; -> notifyDataSetChanged() V
+
+    # hide progress
+    iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+    const/4 v1, 0
+    invoke-virtual {v0, v1}, Lshadertoy/app/LoadMoreView; -> setIsInProgress(Z) V
+
+    # increase loadOffset by 12
+    sget v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
+    add-int/lit8 v0, v0, 12
+    sput v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
+
+    return-void
+.end method
+
+.method public onFailure() V
+    .locals 3
+
+    # hide progress
+    iget-object v0, p0, Lshadertoy/app/ShaderToyWebViewClient; -> loadMoreView: Lshadertoy/app/LoadMoreView;
+    const/4 v1, 0
+    invoke-virtual {v0, v1}, Lshadertoy/app/LoadMoreView; -> setIsInProgress(Z) V
+
+
+    # show failed toast #
+    invoke-virtual {v0}, Landroid/view/View; -> getContext() Landroid/content/Context;
+    move-result-object v0
+
+    const-string v1, "Loading failed. Please try again later."
+    const/4 v2, 1 # Toast.LENGTH_LONG
+    invoke-static {v0, v1, v2}, Landroid/widget/Toast; -> makeText(
+        Landroid/content/Context;
+        Ljava/lang/CharSequence;
+        I
+    ) Landroid/widget/Toast;
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast; -> show() V
+    #####################
+
+    return-void
+.end method
+
 # from: Int
 .method private loadShadersFrom(I) V
     .locals 3
@@ -171,13 +229,13 @@
     invoke-virtual {v0, v1}, Lshadertoy/app/LoadMoreView; -> setIsInProgress(Z) V
 
     # build script
-    # fetch('https://www.shadertoy.com/results?query=&sort=love&num=12&from=${from}')
+    # fetch('https://www.shadertoy.com/results?query=&sort=hot&num=12&from=${from}')
     #     .then(it => it.text())))
     #     .then(it => AndroidBridge.onLoadShadersFromResult(it))
     new-instance v0, Ljava/lang/StringBuilder;
     invoke-direct {v0}, Ljava/lang/StringBuilder; -> <init>()V
 
-    const-string v1, "fetch('https://www.shadertoy.com/results?query=&sort=love&num=12&from="
+    const-string v1, "fetch('https://www.shadertoy.com/results?query=&sort=hot&num=12&from="
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder; -> append(Ljava/lang/String;) Ljava/lang/StringBuilder;
 
     invoke-virtual {v0, p1}, Ljava/lang/StringBuilder; -> append(I) Ljava/lang/StringBuilder;
@@ -197,11 +255,6 @@
     iget-object v2, p0, Lshadertoy/app/ShaderToyWebViewClient; -> webView: Landroid/webkit/WebView;
     const/4 v1, 0
     invoke-virtual {v2, v0, v1}, Landroid/webkit/WebView; -> evaluateJavascript(Ljava/lang/String; Landroid/webkit/ValueCallback;)V
-
-    # increase loadOffset by 12
-    sget v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
-    add-int/lit8 v0, v0, 12
-    sput v0, Lshadertoy/app/ShaderToyWebViewClient; -> loadOffset: I
 
     return-void
 .end method

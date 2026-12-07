@@ -16,3 +16,13 @@
 
 .method public static native resetSimulation() V
 .end method
+
+.method public static native updateMouse(
+    F # current_x
+    F # current_y
+    F # last_click_x
+    F # last_click_y
+    Z # is_pressed
+    Z # is_clicked
+) V
+.end method

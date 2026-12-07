@@ -2,7 +2,6 @@
 .super Ljava/lang/Object;
 
 .field private static final GSHADERS_PATTERN: Ljava/util/regex/Pattern;
-.field private static final UI_HANDLER: Landroid/os/Handler;
 
 .method static constructor <clinit>()V
     .locals 2
@@ -12,13 +11,6 @@
     invoke-static {v0}, Ljava/util/regex/Pattern; -> compile(Ljava/lang/String;) Ljava/util/regex/Pattern;
     move-result-object v0
     sput-object v0, Lshadertoy/app/ParseGShadersUseCase; -> GSHADERS_PATTERN: Ljava/util/regex/Pattern;
-
-    # init UI handler
-    new-instance v0, Landroid/os/Handler;
-    invoke-static {}, Landroid/os/Looper; -> getMainLooper() Landroid/os/Looper;
-    move-result-object v1
-    invoke-direct {v0, v1}, Landroid/os/Handler; -> <init>(Landroid/os/Looper;) V
-    sput-object v0, Lshadertoy/app/ParseGShadersUseCase; -> UI_HANDLER: Landroid/os/Handler;
 
     return-void
 .end method
@@ -70,11 +62,12 @@
 
         # post request on UI thread #
         new-instance v1, Lshadertoy/app/RunLoadShadersByIds;
-        invoke-direct {v1, p1, v0}, Lshadertoy/app/RunLoadShadersByIds;
-        -> <init>(Lshadertoy/app/ShaderToyWebViewClient; Ljava/util/List;) V
+        invoke-direct {v1, p1, v0}, Lshadertoy/app/RunLoadShadersByIds; -> <init>(
+            Lshadertoy/app/ShaderToyWebViewClient;
+            Ljava/util/List;
+        ) V
 
-        sget-object v0, Lshadertoy/app/ParseGShadersUseCase; -> UI_HANDLER: Landroid/os/Handler;
-        invoke-virtual {v0, v1}, Landroid/os/Handler; -> post(Ljava/lang/Runnable;) Z
+        invoke-static {v1}, Lshadertoy/app/UiHandler; -> post(Ljava/lang/Runnable;) Z
         #############################
 
     :parsing_try_end

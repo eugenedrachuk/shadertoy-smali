@@ -44,6 +44,11 @@
     invoke-direct {v0, p0}, Landroid/view/SurfaceView; -> <init>(Landroid/content/Context;) V
     invoke-virtual {p0, v0}, Landroid/app/Activity; -> setContentView(Landroid/view/View;) V
 
+    # create touch listener and set it to the SurfaceView
+    new-instance v1, Lshadertoy/app/ShaderTouchListener;
+    invoke-direct {v1}, Lshadertoy/app/ShaderTouchListener; -> <init>() V
+    invoke-virtual {v0, v1}, Landroid/view/View; -> setOnTouchListener(Landroid/view/View$OnTouchListener;) V
+
     # create surface callback and set it to the surface view holder
     new-instance v1, Lshadertoy/app/ShaderToySurfaceCallback;
     invoke-direct {v1}, Lshadertoy/app/ShaderToySurfaceCallback; -> <init>() V

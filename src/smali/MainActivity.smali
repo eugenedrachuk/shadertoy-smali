@@ -5,6 +5,7 @@
 
 .field public webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
 .field public loadMoreView: Lshadertoy/app/LoadMoreView;
+.field public adapter: Landroid/widget/BaseAdapter;
 
 .method public constructor <init>()V
     .locals 0
@@ -50,18 +51,6 @@
 .end method
 
 # overrides
-.method protected onDestroy()V
-    .locals 1
-    invoke-super {p0}, Lshadertoy/app/MainActivity; -> onDestroy()V
-
-    # clear shaders listener
-    const/4 v0, 0
-    sput-object v0, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
-
-    return-void
-.end method
-
-# overrides
 # parent: AdapterView<*>, view: View, position: Int, id: Long
 .method public onItemClick(Landroid/widget/AdapterView; Landroid/view/View; I J) V
     .locals 0
@@ -88,6 +77,7 @@
     # create ListView adapter and set it to the ListView
     new-instance v0, Lshadertoy/app/ShadersAdapter;
     invoke-direct {v0}, Lshadertoy/app/ShadersAdapter; -> <init>() V
+    iput-object v0, p0, Lshadertoy/app/MainActivity; -> adapter: Landroid/widget/BaseAdapter;
     invoke-virtual {p1, v0}, Landroid/widget/ListView; -> setAdapter(Landroid/widget/ListAdapter;) V
 
     # create "load more" button and init it #
@@ -99,20 +89,19 @@
     iput-object v2, p0, Lshadertoy/app/MainActivity; -> loadMoreView: Lshadertoy/app/LoadMoreView;
     #########################################
 
-    # create shaders listener and set it to the repo
-    new-instance v1, Lshadertoy/app/ShadersListener;
-    invoke-direct {v1, v0, v2}, Lshadertoy/app/ShadersListener; -> <init>(Landroid/widget/BaseAdapter;Lshadertoy/app/LoadMoreView;) V
-    sput-object v1, Lshadertoy/app/ShadersRepository; -> LISTENER: Ljava/lang/Runnable;
-
     return-void
 .end method
 
 .method private initWebView(Landroid/webkit/WebView;) V
-    .locals 1
+    .locals 2
 
     iget-object v0, p0, Lshadertoy/app/MainActivity; -> loadMoreView: Lshadertoy/app/LoadMoreView;
-    invoke-static {p1, v0}, Lshadertoy/app/ShaderToyWebViewClient;
-    -> initialize(Landroid/webkit/WebView; Lshadertoy/app/LoadMoreView;) Lshadertoy/app/ShaderToyWebViewClient;
+    iget-object v1, p0, Lshadertoy/app/MainActivity; -> adapter: Landroid/widget/BaseAdapter;
+    invoke-static {p1, v0, v1}, Lshadertoy/app/ShaderToyWebViewClient; -> initialize(
+        Landroid/webkit/WebView;
+        Lshadertoy/app/LoadMoreView;
+        Landroid/widget/BaseAdapter;
+    ) Lshadertoy/app/ShaderToyWebViewClient;
     move-result-object v0
     iput-object v0, p0, Lshadertoy/app/MainActivity; -> webViewClient: Lshadertoy/app/ShaderToyWebViewClient;
 
