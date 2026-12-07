@@ -97,6 +97,11 @@ public class Assemble {
                 }
             log("Done\n");
         }
+
+        // Copy
+        Files.copy(Paths.get(OUTPUT_APK), Paths.get(APK_NAME), StandardCopyOption.REPLACE_EXISTING);
+        log(APK_NAME + " is ready to be installed.\n");
+
         return true;
     }
 
@@ -114,8 +119,9 @@ public class Assemble {
 
     private static String CLASSES_DEX  = "classes.dex";
     private static String LIBSHADERTOY = "libshadertoy.so";
+    private static String APK_NAME     = "ShaderToy.apk";
 
-    private static String OUTPUT_APK =    BUILD_DIR + "ShaderToy.apk";
+    private static String OUTPUT_APK =    BUILD_DIR + APK_NAME;
     private static String OUTPUT_DEX =    BUILD_DIR + CLASSES_DEX;
     private static String KEYSTORE_FILE = BUILD_DIR + "keystore.jks";
 
